@@ -227,6 +227,28 @@ def test_d4_transpose_conjugates_r90_to_r270_for_all_2d_targets(bbox_type: BboxT
     _assert_2d_targets_equal(conjugated(**data), r270(**data), bbox_type)
 
 
+@pytest.mark.parametrize("group_element", ["e", "r90", "r180", "r270", *D4_REFLECTIONS])
+def test_d4_keypoint_angles_follow_the_transformed_points(group_element: str) -> None:
+    angles = np.deg2rad([0.0, 30.0, 135.0, 250.0])
+    tails = np.array([[30.0, 20.0], [40.0, 22.0], [25.0, 28.0], [35.0, 30.0]])
+    # Angles are counter-clockwise on screen, and y points down.
+    tips = tails + 10 * np.column_stack((np.cos(angles), -np.sin(angles)))
+    keypoints = np.column_stack((np.concatenate((tails, tips)), np.tile(angles, 2))).astype(np.float32)
+    compose = A.Compose(
+        [A.D4(group_element=group_element, p=1.0)],
+        keypoint_params=A.KeypointParams(coord_format="xya", angle_in_degrees=False),
+        strict=True,
+        telemetry=False,
+    )
+
+    result = compose(image=np.zeros((50, 70, 1), dtype=np.uint8), keypoints=keypoints)["keypoints"]
+
+    transformed_tails, transformed_tips = np.split(result, 2)
+    delta_x, delta_y = (transformed_tips - transformed_tails)[:, :2].T
+    angle_difference = np.mod(transformed_tails[:, 2] - np.arctan2(-delta_y, delta_x) + np.pi, 2 * np.pi) - np.pi
+    np.testing.assert_allclose(angle_difference, 0.0, atol=1e-5)
+
+
 def _transform_d4_corners(corners: np.ndarray, group_element: str) -> np.ndarray:
     transformed = corners.copy()
     x_coordinates = corners[:, 0]

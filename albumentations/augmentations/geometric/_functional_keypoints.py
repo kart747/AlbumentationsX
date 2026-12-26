@@ -69,7 +69,7 @@ def keypoints_rot90(
     if rot90_count == 1:
         rotated_keypoints[:, 0] = y
         rotated_keypoints[:, 1] = width - 1 - x
-        rotated_keypoints[:, 3] = angle - np.pi / 2
+        rotated_keypoints[:, 3] = angle + np.pi / 2
     elif rot90_count == ROT90_180_FACTOR:
         rotated_keypoints[:, 0] = width - 1 - x
         rotated_keypoints[:, 1] = height - 1 - y
@@ -77,7 +77,7 @@ def keypoints_rot90(
     elif rot90_count == ROT90_270_FACTOR:
         rotated_keypoints[:, 0] = height - 1 - y
         rotated_keypoints[:, 1] = x
-        rotated_keypoints[:, 3] = angle + np.pi / 2
+        rotated_keypoints[:, 3] = angle - np.pi / 2
 
     return rotated_keypoints
 
@@ -510,9 +510,9 @@ def keypoints_transpose(keypoints: np.ndarray) -> np.ndarray:
     # Swap x and y coordinates
     transposed_keypoints[:, [0, 1]] = keypoints[:, [1, 0]]
 
-    # Adjust angles to reflect the coordinate swap
+    # Angles are counter-clockwise and y points down, so right (0) becomes down (3 * pi / 2)
     angles = keypoints[:, 3]
-    transposed_keypoints[:, 3] = np.pi / 2 - angles
+    transposed_keypoints[:, 3] = 3 * np.pi / 2 - angles
 
     return transposed_keypoints
 

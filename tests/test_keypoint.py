@@ -574,9 +574,9 @@ def test_keypoint_transform_format_xyas(aug: BasicTransform, keypoints, expected
     ["keypoint", "expected", "group_element"],
     [
         ((20, 30, 1, math.pi / 2, 0), (20, 30, 1, math.pi / 2, 0), "e"),
-        ((20, 30, 1, math.pi / 2, 0), (30, 179, 1, 0, 0), "r90"),
+        ((20, 30, 1, math.pi / 2, 0), (30, 179, 1, math.pi, 0), "r90"),
         ((20, 30, 1, math.pi / 2, 0), (179, 69, 1, 3 * math.pi / 2, 0), "r180"),
-        ((20, 30, 1, math.pi / 2, 0), (69, 20, 1, math.pi, 0), "r270"),
+        ((20, 30, 1, math.pi / 2, 0), (69, 20, 1, 0, 0), "r270"),
     ],
 )
 def test_keypoint_rotate90(keypoint, expected, group_element: str) -> None:
@@ -727,7 +727,7 @@ def test_keypoints_transpose_is_involution(angle: float) -> None:
     keypoints = np.array([[10, 20, 0, angle, 1]], dtype=np.float32)
 
     transposed = fgeometric.keypoints_transpose(keypoints)
-    np.testing.assert_allclose(transposed[0, 3], (np.pi / 2 - angle) % (2 * np.pi), atol=1e-6)
+    np.testing.assert_allclose(transposed[0, 3], (3 * np.pi / 2 - angle) % (2 * np.pi), atol=1e-6)
     np.testing.assert_allclose(fgeometric.keypoints_transpose(transposed), keypoints, atol=1e-6)
 
 

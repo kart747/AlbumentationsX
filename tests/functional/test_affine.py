@@ -803,6 +803,13 @@ def test_rot90(bboxes, angle, keypoints):
     np.testing.assert_array_equal(transformed["mask"], mask_rotated)
 
     np.testing.assert_array_almost_equal(transformed["bboxes"], bboxes_rotated, decimal=1e-5)
-    # If we want to check all coordinates we need additionally to convert for keypoints
-    # angle to radians and back as Compose does it for us
     np.testing.assert_array_almost_equal(transformed["keypoints"][:, :2], keypoints_rotated[:, :2])
+
+    rot90_transform = A.Compose(
+        [A.RandomRotate90(group_elements=[group_element], p=1)],
+        keypoint_params=A.KeypointParams(coord_format="xyas"),
+    )
+    angle_difference = (
+        transformed["keypoints"][:, 2] - rot90_transform(image=image, keypoints=keypoints)["keypoints"][:, 2]
+    )
+    np.testing.assert_allclose((angle_difference + 180) % 360, 180, atol=1e-3)
